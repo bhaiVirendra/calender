@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Academic Calendar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- Light Theme Locked In --- */
+        :root {
+            --bg-gradient-1: #e0c3fc;
+            --bg-gradient-2: #8ec5fc;
+            --bg-gradient-3: #e2ebf0;
+            --bg-gradient-4: #cfd9df;
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --text-primary: #2d3748;
+            --text-secondary: rgba(45, 55, 72, 0.7);
+            --shadow-color: rgba(0, 0, 0, 0.05);
+            --highlight-green: #22c55e; 
+            --highlight-yellow: #facc15; 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, var(--bg-gradient-1), var(--bg-gradient-2), var(--bg-gradient-3), var(--bg-gradient-4));
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* --- Header --- */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* --- 3x4 Calendar Grid Layout --- */
+        .yearly-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 1.5rem;
+        }
+
+        .month-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .month-header {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.5rem;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .day-name {
+            font-weight: 800;
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        /* --- Date Cells & Circular Highlights --- */
+        .date-cell {
+            width: 36px;   
+            height: 36px;  
+            margin: 0 auto; 
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 50%; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .date-cell.highlight-green {
+            background-color: var(--highlight-green);
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(34, 197, 94, 0.4);
+            font-weight: 800;
+            cursor: pointer;
+            z-index: 1; 
+        }
+
+        .date-cell.today {
+            background-color: var(--highlight-yellow);
+            color: #1f2937;
+            box-shadow: 0 4px 10px rgba(250, 204, 21, 0.4);
+            font-weight: 800;
+            z-index: 2;
+        }
+
+        .date-cell.highlight-green.today {
+            border: 3px solid var(--highlight-yellow);
+            background-color: var(--highlight-green);
+            color: #ffffff;
+        }
+
+        /* Tooltip Box Style */
+        .date-cell[data-event]::after {
+            content: attr(data-event);
+            position: absolute;
+            bottom: 115%; 
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: #ffffff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 100;
+            pointer-events: none; 
+        }
+
+        .date-cell[data-event]::before {
+            content: "";
+            position: absolute;
+            bottom: 105%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px;
+            border-style: solid;
+            border-color: #1f2937 transparent transparent transparent;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease-in-out;
+            z-index: 100;
+        }
+
+        @media (hover: hover) {
+            .date-cell.highlight-green:hover {
+                transform: scale(1.15);
+            }
+            .date-cell.highlight-green:hover::after,
+            .date-cell.highlight-green:hover::before {
+                opacity: 1;
+                visibility: visible;
+                bottom: 135%; 
+            }
+            .date-cell.highlight-green:hover::before {
+                bottom: calc(135% - 10px);
+            }
+        }
+
+        .date-cell.show-tooltip::after,
+        .date-cell.show-tooltip::before {
+            opacity: 1;
+            visibility: visible;
+            bottom: 135%;
+        }
+        .date-cell.show-tooltip::before {
+            bottom: calc(135% - 10px);
+        }
+
+        @media (max-width: 992px) {
+            .yearly-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .yearly-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1 id="calendarHeader">Calendar</h1>
+        </div>
+
+        <div id="calendarGrid" class="yearly-grid"></div>
+    </div>
+
+    <script>
+        /* --- Dynamic Holiday Data (Format: MM-DD) --- */
+        // Removed the year so it automatically applies to whichever year it currently is!
+        const holidayData = [
+            { date: "01-26", name: "Republic Day", type: "National Holiday" },
+            { date: "02-14", name: "Saraswati Puja", type: "Observance" },
+            { date: "03-14", name: "Holi", type: "Festival" },
+            { date: "03-31", name: "Id-ul-Fitr", type: "Festival" },
+            { date: "04-01", name: "Utkal Divas", type: "State Holiday" },
+            { date: "04-14", name: "Maha Vishuba Sankranti", type: "Festival" },
+            { date: "06-27", name: "Ratha Yatra", type: "Festival" },
+            { date: "08-15", name: "Independence Day", type: "National Holiday" },
+            { date: "08-16", name: "Janmashtami", type: "Festival" },
+            { date: "09-05", name: "Ganesh Chaturthi", type: "Festival" },
+            { date: "10-02", name: "Gandhi Jayanti", type: "National Holiday" },
+            { date: "10-20", name: "Diwali / Deepavali", type: "Festival" },
+            { date: "11-27", name: "Guru Nanak Jayanti", type: "Observance" },
+            { date: "12-25", name: "Christmas Day", type: "Festival" }
+        ];
+
+        /* --- Tooltip Toggle for Mobile --- */
+        function toggleMobileTooltip(element, event) {
+            event.stopPropagation();
+            
+            document.querySelectorAll('.date-cell').forEach(el => {
+                if (el !== element) {
+                    el.classList.remove('show-tooltip');
+                }
+            });
+            
+            element.classList.toggle('show-tooltip');
+        }
+
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.date-cell').forEach(el => {
+                el.classList.remove('show-tooltip');
+            });
+        });
+
+        /* --- Generate the 12-Month Calendar --- */
+        function generateYearlyCalendar() {
+            const container = document.getElementById('calendarGrid');
+            const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            let html = '';
+
+            // 1. Get the CURRENT date automatically
+            const todayDate = new Date();
+            const currentYear = todayDate.getFullYear();
+            const currentMonth = todayDate.getMonth(); // 0-11
+            const currentDay = todayDate.getDate();
+
+            // 2. Update the Page Title and Header automatically
+            document.getElementById('calendarHeader').innerText = `Calendar ${currentYear}`;
+            document.getElementById('pageTitle').innerText = `Academic Calendar ${currentYear}`;
+
+            for (let month = 0; month < 12; month++) {
+                const firstDay = new Date(currentYear, month, 1).getDay();
+                const daysInMonth = new Date(currentYear, month + 1, 0).getDate();
+                const monthName = new Date(currentYear, month, 1).toLocaleString('default', { month: 'long' });
+
+                html += `
+                <div class="month-card">
+                    <div class="month-header">${monthName}</div>
+                    <div class="days-grid">
+                `;
+
+                dayNames.forEach(day => {
+                    html += `<div class="day-name">${day}</div>`;
+                });
+
+                for (let i = 0; i < firstDay; i++) {
+                    html += `<div></div>`;
+                }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const formattedMonth = String(month + 1).padStart(2, '0');
+                    const formattedDay = String(day).padStart(2, '0');
+                    
+                    // Match against MM-DD format so it works every year
+                    const currentDateStr = `${formattedMonth}-${formattedDay}`;
+
+                    const holiday = holidayData.find(h => h.date === currentDateStr);
+                    const isToday = (month === currentMonth && day === currentDay);
+
+                    let cellClasses = "date-cell";
+                    if (holiday) cellClasses += " highlight-green";
+                    if (isToday) cellClasses += " today";
+
+                    if (holiday) {
+                        html += `<div class="${cellClasses}" data-event="${holiday.name}" onclick="toggleMobileTooltip(this, event)">${day}</div>`;
+                    } else {
+                        html += `<div class="${cellClasses}">${day}</div>`;
+                    }
+                }
+
+                html += `</div></div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Run automatically when the page loads!
+        generateYearlyCalendar();
+
+    </script>
+</body>
+</html>
